@@ -27,7 +27,7 @@ public record MagmatorFuel(Identifier id, Fluid fluid, Set<BucketItem> buckets, 
             }
 
             var buckets = new HashSet<BucketItem>();
-            var bucket = fluid.getBucket();
+            var bucket = BuiltInRegistries.ITEM.getValue(fluid.getBucket());
             if (bucket instanceof BucketItem bucketItem && bucketItem.content == fluid) {
                 buckets.add(bucketItem);
             }

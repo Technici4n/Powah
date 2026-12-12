@@ -1,9 +1,13 @@
 package owmii.powah.client;
 
+import com.mojang.serialization.MapCodec;
 import guideme.Guide;
 import guideme.compiler.TagCompiler;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
@@ -13,8 +17,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.Nullable;
 import owmii.powah.Powah;
 import owmii.powah.block.energizing.EnergizingOrbBlock;
@@ -40,13 +44,17 @@ import owmii.powah.recipe.Recipes;
 public final class PowahClient {
     public static final List<RecipeHolder<EnergizingRecipe>> ENERGIZING_RECIPES = new ArrayList<>();
 
+    private static final DeferredRegister<MapCodec<? extends SpecialModelRenderer.Unbaked<?>>> SPECIAL_MODEL_RENDERERS = DeferredRegister
+            .create(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, Powah.MOD_ID);
+
     public PowahClient(IEventBus modEventBus) {
         modEventBus.addListener(PowahLayerDefinitions::register);
         HudHandler.register(this);
-        modEventBus.addListener(EntityRenderer::register);
-        modEventBus.addListener(Screens::register);
-        modEventBus.addListener(BlockEntityRenderers::register);
-        modEventBus.addListener(this::registerSpecialItemRenderers);
+        EntityRenderer.register(modEventBus);
+        Screens.register(modEventBus);
+        BlockEntityRenderers.register(modEventBus);
+        SPECIAL_MODEL_RENDERERS.register(ReactorItemRenderer.ID.getPath(), () -> ReactorItemRenderer.Unbaked.MAP_CODEC);
+        SPECIAL_MODEL_RENDERERS.register(modEventBus);
         modEventBus.addListener(this::registerRenderPipelines);
 
         NeoForge.EVENT_BUS.addListener(ReactorOverlayHandler::onSubmitCustomGeometry);
@@ -63,13 +71,8 @@ public final class PowahClient {
     }
 
     private void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(RenderTypes.GUI_TEXTURED_NOBLEND);
-        event.registerPipeline(RenderTypes.REACTOR_OVERLAY);
-        event.registerPipeline(RenderTypes.BLENDED_NO_DEPTH);
-    }
-
-    private void registerSpecialItemRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(ReactorItemRenderer.ID, ReactorItemRenderer.Unbaked.MAP_CODEC);
+        event.registerStaticPipeline(RenderTypes.REACTOR_OVERLAY, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(RenderTypes.BLENDED_NO_DEPTH, RenderPassLayouts.COLOR_DEPTH);
     }
 
     private final EnergizingOrbHudRenderer energizingOrbHudRenderer = new EnergizingOrbHudRenderer();

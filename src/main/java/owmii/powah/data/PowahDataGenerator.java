@@ -23,14 +23,15 @@ public class PowahDataGenerator {
     }
 
     public static void gatherData(GatherDataEvent.Client event) {
-        event.createBlockAndItemTags(TagsProvider.Blocks::new, TagsProvider.Items::new);
-        event.createProvider(CurioTagsProvider::new);
-        event.createProvider(PowahDataMapProvider::new);
+        event.addProvider(TagsProvider.Blocks::new);
+        event.addProvider(TagsProvider.Items::new);
+        event.addProvider(CurioTagsProvider::new);
+        event.addProvider(PowahDataMapProvider::new);
 
         // Models
-        event.createProvider(PowahModelProvider.create(
+        event.addProvider(PowahModelProvider.create(
                 Powah.MOD_ID,
                 BlockModelProvider::new,
-                ItemModelProvider::new)::create);
+                ItemModelProvider::new));
     }
 }

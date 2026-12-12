@@ -1,7 +1,7 @@
 package owmii.powah.lib.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -85,7 +85,7 @@ public class PowahBaseBlockEntity<B extends PowahBaseBlock<B>> extends BlockEnti
     }
 
     @Override
-    public final CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public final CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         var tag = saveWithoutMetadata(registries);
         tag.putBoolean("#c", true); // mark client tag
         return tag;

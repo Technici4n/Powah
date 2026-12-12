@@ -48,11 +48,11 @@ public abstract class BaseMenu extends AbstractContainerMenu {
     protected void addPlayerInventory(Inventory playerInventory, int x, int y, int yDif) {
         for (int l = 0; l < 3; ++l) {
             for (int k = 0; k < 9; ++k) {
-                addSlot(new Slot(playerInventory, k + l * 9 + 9, x + k * 18, l * 18 + y));
+                addSlot(new Slot(playerInventory, k + l * 9 + 9, x + k * 18, l * 18 + y, Slot.Section.INVENTORY));
             }
         }
         for (int i1 = 0; i1 < 9; ++i1) {
-            addSlot(new Slot(playerInventory, i1, x + i1 * 18, y + 54 + yDif));
+            addSlot(new Slot(playerInventory, i1, x + i1 * 18, y + 54 + yDif, Slot.Section.HOTBAR));
         }
     }
 

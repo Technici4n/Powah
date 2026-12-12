@@ -3,7 +3,7 @@ package owmii.powah.lib.client.screen;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import owmii.powah.lib.logistics.Redstone;
 import owmii.powah.lib.logistics.Transfer;
@@ -73,7 +73,7 @@ public class Texture {
 
     public void draw(GuiGraphicsExtractor gui, int x, int y, int color) {
         if (!isEmpty()) {
-            gui.blit(RenderPipelines.GUI_TEXTURED, getLocation(), x, y, getU(), getV(), getWidth(), getHeight(), getWidth(), getHeight(), this.tw,
+            gui.blit(GuiPipeline.TEXTURED, getLocation(), x, y, getU(), getV(), getWidth(), getHeight(), getWidth(), getHeight(), this.tw,
                     this.th, color);
         }
     }

@@ -2,6 +2,8 @@ package owmii.powah.data;
 
 import java.util.List;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
@@ -13,9 +15,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.registries.DeferredItem;
 import owmii.powah.Powah;
 import owmii.powah.block.Blcks;
 import owmii.powah.block.Tier;
@@ -50,6 +54,11 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
         energizingRecipes();
         smelting();
 
+    }
+
+    // DeferredItem is both an ItemLike and a Holder<Item>, which makes the vanilla overloads ambiguous
+    private Criterion<InventoryChangeTrigger.TriggerInstance> has(DeferredItem<?> item) {
+        return has((ItemLike) item);
     }
 
     private static ResourceKey<Recipe<?>> makeId(String id) {
@@ -1897,7 +1906,8 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
                 List.of(tag(ITags.Items.ICES_BLUE), tag(ITags.Items.ICES_BLUE))), null);
         output.accept(makeId("energizing/ender_core"),
                 new EnergizingRecipe(new ItemStackTemplate(Itms.ENDER_CORE.asItem()), 50000,
-                        List.of(Ingredient.of(Items.ENDER_EYE), Ingredient.of(Itms.DIELECTRIC_CASING), Ingredient.of(Itms.CAPACITOR_BASIC_TINY))),
+                        List.of(Ingredient.of(Items.ENDER_EYE), Ingredient.of(Itms.DIELECTRIC_CASING.get()),
+                                Ingredient.of(Itms.CAPACITOR_BASIC_TINY.get()))),
                 null);
         output.accept(makeId("energizing/energized_steel"), new EnergizingRecipe(new ItemStackTemplate(Itms.ENERGIZED_STEEL.asItem(), 2),
                 10000, List.of(tag(Tags.Items.INGOTS_IRON), tag(Tags.Items.INGOTS_GOLD))), null);
@@ -1918,7 +1928,7 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
         output.accept(makeId("energizing/uraninite_from_ore_poor"), new EnergizingRecipe(
                 new ItemStackTemplate(Itms.URANINITE.asItem(), 3), 25000, List.of(tag(ITags.Items.URANINITE_ORE_POOR))), null);
         output.accept(makeId("energizing/uraninite_from_raw"), new EnergizingRecipe(new ItemStackTemplate(Itms.URANINITE.asItem(), 2),
-                2000, List.of(Ingredient.of(Itms.URANINITE_RAW))), null);
+                2000, List.of(Ingredient.of(Itms.URANINITE_RAW.get()))), null);
         output.withConditions(new NotCondition(new TagEmptyCondition<>(ITags.Items.URANIUM_INGOTS))).accept(
                 makeId("energizing/uraninite_from_uranium"),
                 new EnergizingRecipe(new ItemStackTemplate(Itms.URANINITE.asItem()), 30000, List.of(tag(ITags.Items.URANIUM_INGOTS))),
@@ -1927,11 +1937,11 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
 
     private void smelting() {
         SimpleCookingRecipeBuilder
-                .smelting(Ingredient.of(Itms.URANINITE_RAW), RecipeCategory.MISC, CookingBookCategory.MISC, Itms.URANINITE, 0.7f, 200)
+                .smelting(Ingredient.of(Itms.URANINITE_RAW.get()), RecipeCategory.MISC, CookingBookCategory.MISC, Itms.URANINITE, 0.7f, 200)
                 .unlockedBy(getHasName(Itms.URANINITE_RAW), has(Itms.URANINITE_RAW))
                 .save(output, makeId("smelting/uraninite_from_raw"));
         SimpleCookingRecipeBuilder
-                .blasting(Ingredient.of(Itms.URANINITE_RAW), RecipeCategory.MISC, CookingBookCategory.MISC, Itms.URANINITE, 0.7f, 100)
+                .blasting(Ingredient.of(Itms.URANINITE_RAW.get()), RecipeCategory.MISC, CookingBookCategory.MISC, Itms.URANINITE, 0.7f, 100)
                 .unlockedBy(getHasName(Itms.URANINITE_RAW), has(Itms.URANINITE_RAW))
                 .save(output, makeId("smelting/uraninite_from_raw_blasting"));
     }

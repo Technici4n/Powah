@@ -80,7 +80,7 @@ public class EnergizingRodRenderer implements BlockEntityRenderer<EnergizingRodB
             double d0 = vec3d2.length();
             vec3d2 = vec3d2.normalize();
             // Normalize sometimes gives vector with length > 1, which breaks acos if the y component is < -1 or > 1
-            float f5 = (float) Math.acos(Mth.clamp(vec3d2.y, -1.0, 1.0));
+            float f5 = (float) Math.acos(Math.clamp(vec3d2.y, -1.0, 1.0));
             float f6 = (float) Mth.atan2(vec3d2.z, vec3d2.x);
 
             poseStack.rotate(Axis.YP, ((float) Math.PI / 2F) - f6);

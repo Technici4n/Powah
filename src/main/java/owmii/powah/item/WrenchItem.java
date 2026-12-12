@@ -79,8 +79,8 @@ public class WrenchItem extends PowahBaseItem implements IWrench {
                 final BlockState rotatedState = rotateState(world, state, pos);
                 if (!state.equals(rotatedState)) {
                     world.setBlockAndUpdate(pos, rotatedState);
-                    world.playSound(player, pos, rotatedState.getBlock().getSoundType(rotatedState, world, pos, player).getPlaceSound(),
-                            SoundSource.BLOCKS, 1F, 1F);
+                    rotatedState.getSounds(world, pos, player).placeSound()
+                            .ifPresent(sound -> world.playSound(player, pos, sound, SoundSource.BLOCKS, 1F, 1F));
                     return InteractionResult.SUCCESS;
                 }
             }

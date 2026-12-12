@@ -1,24 +1,22 @@
 package owmii.powah.lib.client.util;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import owmii.powah.Powah;
 
 public class RenderTypes {
-    public static final RenderPipeline GUI_TEXTURED_NOBLEND = RenderPipelines.GUI_TEXTURED.toBuilder()
-            .withColorTargetState(ColorTargetState.DEFAULT)
-            .withLocation(Powah.id("gui_textured_noblend"))
-            .build();
+    public static final GuiPipeline GUI_TEXTURED_NOBLEND = GuiPipeline.OPAQUE_TEXTURED_BACKGROUND;
 
     public static RenderPipeline REACTOR_OVERLAY = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
             .withVertexShader("core/position_tex_color")
@@ -45,7 +43,7 @@ public class RenderTypes {
             .build();
 
     public static RenderType entityBlendedNoDepthWrite(Identifier location) {
-        return RenderType.create("powah_blended_no_depth", RenderSetup.builder(BLENDED_NO_DEPTH)
+        return RenderType.create("powah_blended_no_depth", RenderSetup.nonOitBuilder(BLENDED_NO_DEPTH)
                 .withTexture("Sampler0", location)
                 .sortOnUpload()
                 .affectsCrumbling()
@@ -53,7 +51,7 @@ public class RenderTypes {
     }
 
     public static RenderType createReactorOverlay(Identifier location) {
-        return RenderType.create("powah_reactor_overlay", RenderSetup.builder(REACTOR_OVERLAY)
+        return RenderType.create("powah_reactor_overlay", RenderSetup.nonOitBuilder(REACTOR_OVERLAY)
                 .withTexture("Sampler0", location)
                 .sortOnUpload()
                 .createRenderSetup());

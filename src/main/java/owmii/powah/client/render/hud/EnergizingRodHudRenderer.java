@@ -5,7 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -34,7 +34,7 @@ public class EnergizingRodHudRenderer implements BlockHudRenderer {
 
             Identifier energyOverlay = Identifier.fromNamespaceAndPath("lollipop", "textures/gui/ov_energy.png");
             gui.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     energyOverlay,
                     x - 37 - 1, y - 80,
                     0, 0,
