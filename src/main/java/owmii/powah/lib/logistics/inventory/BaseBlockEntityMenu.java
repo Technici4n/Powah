@@ -141,7 +141,7 @@ public abstract class BaseBlockEntityMenu<T extends PowahBaseBlockEntity<?> & II
     private static void playSoundAndGameEvent(FluidStack stack, Level level, Player player, boolean pickup) {
         Vec3 position = new Vec3(player.getX(), player.getY() + 0.5, player.getZ());
 
-        SoundEvent soundEvent = stack.getFluidType().getSound(stack, pickup ? SoundActions.BUCKET_FILL : SoundActions.BUCKET_EMPTY);
+        SoundEvent soundEvent = pickup ? stack.getFluid().getPickupSound().orElse(null) : stack.getFluid().getSound(SoundActions.BUCKET_EMPTY);
         if (soundEvent != null) {
             level.playSound(null, position.x, position.y, position.z, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
         }

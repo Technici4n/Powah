@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.sounds.SoundEvent;
@@ -29,7 +30,7 @@ public class IconButton extends Button {
     private float yOffset;
 
     @Nullable
-    private SoundEvent sound;
+    private Holder<SoundEvent> sound;
 
     public IconButton(int x, int y, Component text, Texture texture, OnPress onPress) {
         this(x, y, ItemStack.EMPTY, texture, Texture.EMPTY, text, onPress);
@@ -63,7 +64,7 @@ public class IconButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor gui, int mouseX, int mouseY, float pt) {
+    protected void extractContents(GuiGraphicsExtractor gui) {
         if (isHovered) {
             if (tooltipSupplier != null) {
                 setTooltip(createTooltip());
@@ -155,17 +156,17 @@ public class IconButton extends Button {
     @Override
     public void playDownSound(SoundManager handler) {
         if (this.sound != null) {
-            handler.play(SimpleSoundInstance.forUI(this.sound, 1.0F));
+            handler.play(SimpleSoundInstance.forUI(this.sound, 1.0F, 0.25F));
         }
     }
 
     public IconButton setClickSound() {
-        this.sound = SoundEvents.UI_BUTTON_CLICK.value();
+        this.sound = SoundEvents.UI_BUTTON_CLICK;
         return this;
     }
 
     public IconButton setSound(@Nullable SoundEvent sound) {
-        this.sound = sound;
+        this.sound = sound != null ? Holder.direct(sound) : null;
         return this;
     }
 

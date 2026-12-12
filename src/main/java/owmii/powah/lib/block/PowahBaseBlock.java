@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -160,14 +161,17 @@ public abstract class PowahBaseBlock<B extends PowahBaseBlock<B>> extends Block 
                 public AbstractContainerMenu createMenu(int i, Inventory playerInventory, Player playerEntity) {
                     return getContainer(i, playerInventory, (PowahBaseBlockEntity) tile, result);
                 }
+
+                @Override
+                public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                    buffer.writeBlockPos(pos);
+                    additionalGuiData(buffer, state, world, pos, player, result);
+                }
             };
             AbstractContainerMenu container = provider.createMenu(0, player.getInventory(), player);
             if (container != null) {
                 if (player instanceof ServerPlayer serverPlayer) {
-                    serverPlayer.openMenu(provider, buffer -> {
-                        buffer.writeBlockPos(pos);
-                        additionalGuiData(buffer, state, world, pos, player, result);
-                    });
+                    serverPlayer.openMenu(provider);
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -289,7 +293,7 @@ public abstract class PowahBaseBlock<B extends PowahBaseBlock<B>> extends Block 
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return this instanceof SimpleWaterloggedBlock && state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return this instanceof SimpleWaterloggedBlock && state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

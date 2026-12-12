@@ -20,19 +20,46 @@ public class PowahBaseContainerScreen<C extends BaseMenu> extends net.minecraft.
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(gui, mouseX, mouseY, partialTicks);
-        extractTooltip(gui, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor gui) {
+        super.extractRenderState(gui);
+        extractTooltip(gui, gui.mouseX(), gui.mouseY());
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTicks) {
-        drawBackground(gui, partialTicks, mouseX, mouseY);
+    public void extractBackground(GuiGraphicsExtractor gui) {
+        drawBackground(gui, gui.partialTicks(), gui.mouseX(), gui.mouseY());
+
+        gui.pose().pushMatrix();
+        gui.pose().translate(this.leftPos, this.topPos);
+        for (var slot : this.menu.slots) {
+            if (slot.isActive()) {
+                extractSlotBackground(gui, slot);
+            }
+        }
+        gui.pose().popMatrix();
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
-        drawForeground(gui, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor gui) {
+        drawForeground(gui, gui.mouseX(), gui.mouseY());
+    }
+
+    /**
+     * Called after the screen background has been drawn to draw additional slot backgrounds. The pose is relative to the top-left of the
+     * screen's image.
+     */
+    protected void extractSlotBackground(GuiGraphicsExtractor gui, Slot slot) {
+        if (slot instanceof ITexturedSlot<?> base) {
+            int x = slot.x;
+            int y = slot.y;
+            base.getBackground2().draw(gui, x, y);
+            if (!slot.hasItem()) {
+                base.getOverlay().draw(gui, x, y);
+            }
+        }
+    }
+
+    protected void extractTooltip(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
     }
 
     protected void drawBackground(GuiGraphicsExtractor gui, float partialTicks, int mouseX, int mouseY) {
@@ -47,19 +74,6 @@ public class PowahBaseContainerScreen<C extends BaseMenu> extends net.minecraft.
         String title = this.title.getString();
         int width = this.font.width(title);
         gui.text(this.font, title, x + this.imageWidth / 2 - width / 2, y - 14, 0xff999999);
-    }
-
-    @Override
-    public void extractSlot(GuiGraphicsExtractor gui, Slot slot, int mouseX, int mouseY) {
-        if (slot instanceof ITexturedSlot<?> base) {
-            int x = slot.x;
-            int y = slot.y;
-            base.getBackground2().draw(gui, x, y);
-            if (!slot.hasItem()) {
-                base.getOverlay().draw(gui, x, y);
-            }
-        }
-        super.extractSlot(gui, slot, mouseX, mouseY);
     }
 
     public boolean isMouseOver(double mouseX, double mouseY, int w, int h) {

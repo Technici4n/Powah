@@ -37,6 +37,7 @@ public class PowahBaseBlockEntityScreen<T extends PowahBaseBlockEntity<?> & IInv
         this.te = container.blockEntity;
     }
 
+    @Override
     protected void extractTooltip(GuiGraphicsExtractor gui, int x, int y) {
         for (var tankArea : tankAreas) {
             if (tankArea.contains(x - leftPos, y - topPos)) {

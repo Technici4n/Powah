@@ -1,15 +1,14 @@
 package owmii.powah.lib.client.util;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import owmii.powah.lib.logistics.energy.Energy;
 
 public class Draw {
 
-    public static void gaugeV(GuiGraphicsExtractor gui, RenderPipeline pipeline, TextureAtlasSprite sprite, int x, int y, int w, int h, int cap,
+    public static void gaugeV(GuiGraphicsExtractor gui, GuiPipeline pipeline, TextureAtlasSprite sprite, int x, int y, int w, int h, int cap,
             int cur, int color) {
         if (cap > 0 && cur > 0) {
             int i = (int) (((float) cur / cap) * h);
@@ -39,7 +38,7 @@ public class Draw {
         if (cap > 0 && cur > 0) {
             w = (int) (((float) cur / cap) * w);
             gui.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     texture,
                     x, y,
                     uvX, uvY,

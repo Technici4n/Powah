@@ -75,7 +75,7 @@ public class EnderCellScreen extends PowahBaseEnergyScreen<PowahBaseEnderBlockEn
     }
 
     @Override
-    public void extractSlot(GuiGraphicsExtractor matrix, Slot slot, int mouseX, int mouseY) {
+    protected void extractSlotBackground(GuiGraphicsExtractor matrix, Slot slot) {
         ItemStack stack = slot.getItem();
         if (this.te.isExtender() && stack.getItem() instanceof IEnderExtender && minecraft.hasShiftDown()) {
             Energy energy = this.te.getEnergy();
@@ -86,6 +86,6 @@ public class EnderCellScreen extends PowahBaseEnergyScreen<PowahBaseEnderBlockEn
                 Texture.SLOT_HIGHLIGHT_BG.draw(matrix, slot.x, slot.y);
             }
         }
-        super.extractSlot(matrix, slot, mouseX, mouseY);
+        super.extractSlotBackground(matrix, slot);
     }
 }

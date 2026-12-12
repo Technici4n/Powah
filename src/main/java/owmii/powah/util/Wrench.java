@@ -37,9 +37,9 @@ public final class Wrench {
                 }
             }
             // Play a cool sound
-            var group = state.getSoundType();
-            world.playSound(player, pos, group.getBreakSound(), SoundSource.BLOCKS, (group.getVolume() + 1.0F) / 2.0F,
-                    group.getPitch() * 0.8F);
+            var group = state.getSounds(world, pos, player);
+            group.breakSound().ifPresent(sound -> world.playSound(player, pos, sound, SoundSource.BLOCKS, (group.volume() + 1.0F) / 2.0F,
+                    group.pitch() * 0.8F));
             return true;
         }
         return false;

@@ -15,7 +15,7 @@ public class SlotBase extends Slot {
     protected final int index;
 
     public SlotBase(Inventory inventory, int index, int xPosition, int yPosition) {
-        super(EMPTY_INVENTORY, index, xPosition, yPosition);
+        super(EMPTY_INVENTORY, index, xPosition, yPosition, Section.CONTAINER);
         this.inventory = inventory;
         this.index = index;
     }
