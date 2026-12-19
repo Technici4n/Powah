@@ -50,20 +50,26 @@ public class MagmatorTile extends AbstractEnergyProvider<MagmatorBlock> implemen
     protected int postTick(Level world) {
         if (!isRemote() && checkRedstone()) {
             boolean flag = false;
-            if (this.buffer.isEmpty() && !this.tank.isEmpty()) {
+            long generation = getGeneration();
+            long maxOutput = Math.min(generation, this.energy.getEmpty());
+
+            if (maxOutput > 0 && this.buffer.getStored() < maxOutput && !this.tank.isEmpty()) {
                 FluidStack fluid = this.tank.getFluid();
                 int fluidHeat = PowahAPI.getMagmaticFluidHeat(fluid.getFluid());
                 if (fluidHeat > 0) {
-                    var amountPerDrain = 100L * Util.millibucketAmount();
-                    long minStored = Math.min(this.tank.getFluidAmount(), amountPerDrain);
-                    this.buffer.setStored(minStored * fluidHeat / amountPerDrain);
-                    this.buffer.setCapacity(minStored * fluidHeat / amountPerDrain);
-                    this.tank.drain(minStored, false);
+                    long amountPerDrain = 100L * Util.millibucketAmount();
+                    long needEnergy = maxOutput - this.buffer.getStored();
+                    long needAmount = (needEnergy * amountPerDrain + fluidHeat - 1) / fluidHeat;
+                    long drainAmount = Math.min(this.tank.getFluidAmount(), Math.max(1, needAmount));
+                    long fuelEnergy = drainAmount * fluidHeat / amountPerDrain;
+                    this.buffer.setCapacity(Math.max(generation, this.buffer.getStored() + fuelEnergy));
+                    this.buffer.produce(fuelEnergy);
+                    this.tank.drain(drainAmount, false);
                 }
             }
 
-            long min = Math.min(getGeneration(), this.buffer.getStored());
-            if (min > 0 && this.energy.getEmpty() >= min) {
+            long min = Math.min(generation, Math.min(this.buffer.getStored(), this.energy.getEmpty()));
+            if (min > 0) {
                 this.energy.produce(min);
                 this.buffer.consume(min);
                 flag = true;
