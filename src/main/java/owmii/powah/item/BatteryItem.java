@@ -40,22 +40,7 @@ public class BatteryItem extends EnergyItem implements IEnderExtender {
     @Override
     public void inventoryTick(ItemStack itemStack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         if (owner instanceof Player player && isCharging(itemStack)) {
-            // Annoyingly we need to figure out where in the inventory we are, and same item/same components
-            // is not enough, since we're about to modify.
-            ItemAccess ourAccess = null;
-            var playerInv = player.getInventory();
-            for (int i = 0; i < playerInv.getContainerSize(); i++) {
-                if (playerInv.getItem(i) == itemStack) {
-                    ourAccess = ItemAccess.forPlayerSlot(player, i);
-                    break;
-                }
-            }
-
-            if (ourAccess == null) {
-                return;
-            }
-
-            var storage = ourAccess.getCapability(Capabilities.Energy.ITEM);
+            var storage = ItemAccess.forStack(itemStack).getCapability(Capabilities.Energy.ITEM);
             if (storage != null) {
                 int maxExtract = Ints.saturatedCast(getEnergyTransfer());
                 try (var tx = Transaction.openRoot()) {
