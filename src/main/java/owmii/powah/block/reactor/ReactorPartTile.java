@@ -117,6 +117,11 @@ public class ReactorPartTile extends AbstractTileEntity<Tier, ReactorBlock> {
     public void setCorePos(BlockPos corePos) {
         if (!corePos.equals(this.corePos)) {
             this.corePos = corePos;
+            // The caches are bound to the old core position. They can already exist at this point,
+            // if a neighbor queried this part while it was being placed.
+            this.coreEnergyCache = null;
+            this.coreItemCache = null;
+            this.coreFluidCache = null;
             invalidateCapabilities();
         }
     }
