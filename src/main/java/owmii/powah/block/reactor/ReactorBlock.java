@@ -60,8 +60,10 @@ public class ReactorBlock extends PowahBaseGeneratorBlock<ReactorBlock> {
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
+        if (!ReactorItem.isPlacementAllowed()) {
+            return null;
+        }
         return context.getPlayer() != null ? defaultBlockState().setValue(CORE, true) : super.getStateForPlacement(context);
-
     }
 
     @Override
@@ -99,8 +101,8 @@ public class ReactorBlock extends PowahBaseGeneratorBlock<ReactorBlock> {
     @Override
     public <T extends PowahBaseBlockEntity> BaseMenu getContainer(int id, Inventory inventory, PowahBaseBlockEntity te,
             BlockHitResult result) {
-        if (te instanceof ReactorBlockEntity) {
-            return new ReactorMenu(id, inventory, (ReactorBlockEntity) te);
+        if (te instanceof ReactorBlockEntity reactor && reactor.isBuilt()) {
+            return new ReactorMenu(id, inventory, reactor);
         }
         return null;
     }

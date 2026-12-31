@@ -23,7 +23,11 @@ public class ReactorItem extends EnergyBlockItem<ReactorBlock> {
     /**
      * Prevent dupe with mods that check for instanceof BlockItem and place it without going through our {@link #place} override.
      */
-    private final ThreadLocal<Boolean> ALLOW_PLACEMENT = ThreadLocal.withInitial(() -> false);
+    private static final ThreadLocal<Boolean> ALLOW_PLACEMENT = ThreadLocal.withInitial(() -> false);
+
+    public static boolean isPlacementAllowed() {
+        return ALLOW_PLACEMENT.get();
+    }
 
     public ReactorItem(ReactorBlock block, Properties properties, @Nullable ResourceKey<CreativeModeTab> group) {
         super(block, properties, group);
@@ -81,6 +85,6 @@ public class ReactorItem extends EnergyBlockItem<ReactorBlock> {
 
     @Override
     protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
-        return ALLOW_PLACEMENT.get() && super.placeBlock(context, state);
+        return isPlacementAllowed() && super.placeBlock(context, state);
     }
 }

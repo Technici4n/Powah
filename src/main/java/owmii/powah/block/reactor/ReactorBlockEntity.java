@@ -14,6 +14,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 import owmii.powah.api.PowahAPI;
 import owmii.powah.block.Tiles;
+import owmii.powah.item.ReactorItem;
 import owmii.powah.lib.block.IInventoryHolder;
 import owmii.powah.lib.block.ITankHolder;
 import owmii.powah.lib.block.PowahBaseGeneratorBlockEntity;
@@ -329,7 +330,9 @@ public class ReactorBlockEntity extends PowahBaseGeneratorBlockEntity<ReactorBlo
     @Override
     public void onPlaced(Level world, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.onPlaced(world, state, placer, stack);
-        this.builder.shuffle();
+        if (ReactorItem.isPlacementAllowed()) {
+            this.builder.shuffle();
+        }
     }
 
     public void demolish(Level world) {
@@ -340,6 +343,10 @@ public class ReactorBlockEntity extends PowahBaseGeneratorBlockEntity<ReactorBlo
         return this.builder.built;
     }
 
+    public boolean isBuilding() {
+        return this.builder.isBuilding();
+    }
+
     @Override
     public int getSlotLimit(int slot) {
         return 64;
@@ -347,6 +354,9 @@ public class ReactorBlockEntity extends PowahBaseGeneratorBlockEntity<ReactorBlo
 
     @Override
     public boolean canInsert(int slot, ItemStack stack) {
+        if (!isBuilt()) {
+            return false;
+        }
         if (slot == 1) {
             return ReactorFuel.getFuel(stack.getItem()) != null;
         } else if (slot == 2) {

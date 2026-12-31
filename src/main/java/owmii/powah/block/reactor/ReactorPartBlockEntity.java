@@ -54,14 +54,36 @@ public class ReactorPartBlockEntity extends PowahBaseBlockEntity<ReactorBlock> {
     }
 
     public void demolish(Level world) {
+        if (!Builder.isPartPos(this.corePos, this.worldPosition)) {
+            return;
+        }
         BlockEntity tile = world.getBlockEntity(this.corePos);
-        if (tile instanceof ReactorBlockEntity reactor) {
+        if (tile instanceof ReactorBlockEntity reactor && reactor.getBlock().equals(getBlock())
+                && (reactor.isBuilt() || reactor.isBuilding())) {
             reactor.demolish(world);
         }
     }
 
+    boolean isOwnedByOtherReactor(Level world, BlockPos candidateCorePos) {
+        if (this.corePos.equals(candidateCorePos)) {
+            return false;
+        }
+        if (!Builder.isPartPos(this.corePos, this.worldPosition)) {
+            return false;
+        }
+        if (!world.isLoaded(this.corePos)) {
+            return true;
+        }
+        return world.getBlockEntity(this.corePos) instanceof ReactorBlockEntity otherReactor
+                && otherReactor.getBlock().equals(getBlock())
+                && (otherReactor.isBuilt() || otherReactor.isBuilding());
+    }
+
     @Nullable
     public EnergyHandler getCoreEnergyStorage() {
+        if (!Builder.isPartPos(this.corePos, this.worldPosition)) {
+            return null;
+        }
         if (this.level instanceof ServerLevel serverLevel) {
             if (coreEnergyCache == null) {
                 coreEnergyCache = BlockCapabilityCache.create(Capabilities.Energy.BLOCK, serverLevel, getCorePos(), null);
@@ -74,6 +96,9 @@ public class ReactorPartBlockEntity extends PowahBaseBlockEntity<ReactorBlock> {
 
     @Nullable
     public ResourceHandler<ItemResource> getCoreItemHandler() {
+        if (!Builder.isPartPos(this.corePos, this.worldPosition)) {
+            return null;
+        }
         if (this.level instanceof ServerLevel serverLevel) {
             if (coreItemCache == null) {
                 coreItemCache = BlockCapabilityCache.create(Capabilities.Item.BLOCK, serverLevel, getCorePos(), null);
@@ -86,6 +111,9 @@ public class ReactorPartBlockEntity extends PowahBaseBlockEntity<ReactorBlock> {
 
     @Nullable
     public ResourceHandler<FluidResource> getCoreFluidHandler() {
+        if (!Builder.isPartPos(this.corePos, this.worldPosition)) {
+            return null;
+        }
         if (this.level instanceof ServerLevel serverLevel) {
             if (coreFluidCache == null) {
                 coreFluidCache = BlockCapabilityCache.create(Capabilities.Fluid.BLOCK, serverLevel, getCorePos(), null);
